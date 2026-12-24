@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>朋友们的圣诞树 · 平安夜快乐</title><link rel="icon" href="data:,"><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#14532d 0%,#052e16 55%,#02170b 100%);color:#fef9c3;min-height:100dvh;overflow-x:hidden;user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{transition:background 1s;margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#14532d 0%,#052e16 55%,#02170b 100%);color:#fef9c3;min-height:100dvh;overflow-x:hidden;user-select:none}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:1}.snow i{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110dvh) rotate(360deg)}}
 main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:28px 18px 40px;text-align:center}
 h1{font-size:clamp(28px,8vw,42px);margin:6px 0 4px;color:#fde68a;text-shadow:0 2px 18px #f59e0b88}.sub{color:#bbf7d0;font-size:15px;line-height:1.6}
@@ -15,8 +15,16 @@ h1{font-size:clamp(28px,8vw,42px);margin:6px 0 4px;color:#fde68a;text-shadow:0 2
 #toast{min-height:28px;font-size:17px;color:#fef08a;font-weight:700;margin-top:14px}
 .hint{color:#86efac;font-size:13px;margin-top:8px;line-height:1.7}footer{color:#a7f3d0;font-size:13px;margin-top:18px}
 dialog{border:none;border-radius:20px;padding:26px 30px;background:#052e16;color:#fef9c3;text-align:center;box-shadow:0 20px 60px #000c}dialog::backdrop{background:#000a}dialog button{background:#f59e0b;border:none;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer}
+
+body.m5{background:radial-gradient(120% 90% at 50% 0%,#92400e 0%,#451a03 55%,#1c0a00 100%)}
+body.m10{background:linear-gradient(160deg,#7f1d1d,#9a3412 22%,#713f12 40%,#14532d 60%,#1e3a8a 82%,#581c87)}
+body.m100{background:radial-gradient(100% 80% at 50% 0%,#0ea5e9 0%,#312e81 45%,#020617 100%)}
+.confetti{position:fixed;top:-12px;z-index:20;pointer-events:none;animation:fall2 linear forwards}
+@keyframes fall2{to{transform:translateY(112dvh) rotate(720deg)}}
+#banner{position:fixed;inset:auto 16px 38% 16px;z-index:30;text-align:center;font-size:clamp(26px,8vw,40px);font-weight:800;color:#fef08a;text-shadow:0 3px 20px #000;pointer-events:none;opacity:0;transform:scale(.8);transition:.35s}
+#banner.show{opacity:1;transform:scale(1)}
 </style></head><body>
-<div class="snow" id="snow"></div>
+<div class="snow" id="snow"></div><div id="banner"></div>
 <main>
 <div style="font-size:34px">🎄</div><h1>平安夜快乐</h1>
 <div class="sub">给大家做了一棵可以狂点的圣诞树<br>点屏幕挂吉祥话球，点礼盒有惊喜</div>
@@ -58,7 +66,14 @@ function hang(x,y){
   document.getElementById('meterBar').style.width=Math.min(100,count*5)+'%';
   document.getElementById('meterTxt').textContent='乐呵值 '+count+(count>=20?' · 挂满啦，福气爆棚！':count>=10?' · 越来越热闹！':' · 继续点！');
   const f=document.createElement('div');f.className='float';f.textContent=word;f.style.left=(x||innerWidth/2)+'px';f.style.top=(y||300)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1450);
-  if(count%10===0)toast.textContent='🎊 '+count+' 颗啦！'+word+'，明年顺顺当当！';
+  if(count===5||count===10||count===100){
+    document.body.className='m'+count;
+    const msg=count===5?'🎉 5 颗啦！暖金点亮！':count===10?'🌈 10 颗啦！彩虹全开！':'👑 100 颗！！福气封顶，极光庆典！';
+    toast.textContent=msg;
+    const bn=document.getElementById('banner');bn.textContent=msg;bn.classList.add('show');setTimeout(()=>bn.classList.remove('show'),2600);
+    const n=count===100?220:count===10?120:60;
+    for(let i=0;i<n;i++){const c=document.createElement('div');c.className='confetti';c.textContent=['🎊','✨','❄','⭐','🎉'][i%5];c.style.left=Math.random()*100+'%';c.style.fontSize=14+Math.random()*20+'px';c.style.animationDuration=2.2+Math.random()*2.5+'s';c.style.animationDelay=Math.random()*.7+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}
+  }
 }
 // real click only (drag guard), anywhere on screen hangs a ball
 let down=null;
