@@ -59,10 +59,10 @@
    var a=getAudio(); var url=blobUrl();
    if(!url)return Promise.reject(new Error('no-data'));
    if(!a.__xbFixed||a.src!==url){a.src=url;a.loop=true;a.__xbFixed=true;}
-   if(!a.paused){disarm();settle(true);return Promise.resolve();}
+   if(!a.paused){settle(true);return Promise.resolve();}
    var p=a.play();
-   if(p&&p.then)return p.then(function(){disarm();settle(true);});
-   disarm();settle(true);return Promise.resolve();
+   if(p&&p.then)return p.then(function(){settle(true);});
+   settle(true);return Promise.resolve();
  }
  function unlock(){
    // Play silence inside the gesture so this element is unlocked on
@@ -88,6 +88,28 @@
  function schedule(){ if('requestIdleCallback' in window)requestIdleCallback(loadJingle,{timeout:2000}); else setTimeout(loadJingle,800); }
  if(document.readyState==='complete')schedule();
  else window.addEventListener('load',schedule,{once:true});
+
+ // Drag-scroll guard: a swipe/drag must NOT count as a click on the pony/light buttons.
+ (function(){
+   var sx=0,sy=0,moved=false,down=false;
+   function start(x,y){sx=x;sy=y;moved=false;down=true;}
+   function move(x,y){if(down&&Math.hypot(x-sx,y-sy)>12)moved=true;}
+   window.addEventListener('pointerdown',function(e){start(e.clientX,e.clientY);},true);
+   window.addEventListener('pointermove',function(e){move(e.clientX,e.clientY);},true);
+   window.addEventListener('touchstart',function(e){var t=e.touches[0];if(t)start(t.clientX,t.clientY);},{capture:true,passive:true});
+   window.addEventListener('touchmove',function(e){var t=e.touches[0];if(t)move(t.clientX,t.clientY);},{capture:true,passive:true});
+   window.addEventListener('scroll',function(){if(down)moved=true;},true);
+   window.addEventListener('click',function(e){
+     down=false;
+     if(!moved)return;
+     var b=e.target&&e.target.closest?e.target.closest('button'):null;
+     var label=b?b.getAttribute('aria-label')||'':'';
+     if(label.indexOf('摸摸小白马')>=0||label.indexOf('点亮圣诞树')>=0){
+       e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+     }
+     moved=false;
+   },true);
+ })();
  // No autoplay anywhere (incl. WeChat): music starts only on first tap/click.
 })();
 </script>
