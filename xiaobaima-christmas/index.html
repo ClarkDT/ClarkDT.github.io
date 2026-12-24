@@ -18,10 +18,8 @@
   <body>
     <div data-generated-space-root=""><div style="min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b2634;color:#fdf6e9;font-family:system-ui,sans-serif"><div style="font-size:42px">🎄</div><div style="letter-spacing:.2em;font-size:15px">正在点亮圣诞树…</div></div></div>
   <script src="jingle.js"></script><script type="module" src="app.js"></script><!--XB-MUSIC-->
-<button id="xb-music-btn" type="button" style="position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;border:2px solid #ffe3a3;background:#b8860b;color:#fff;font-size:18px;font-weight:800;padding:14px 26px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.45);cursor:pointer">♪ 点我播放音乐</button>
 <script>
 (function(){
- var btn=document.getElementById('xb-music-btn');
  function blobUrl(){
    if(window.__xbBlobUrl)return window.__xbBlobUrl;
    var s=window.__xbJingle||''; var b64=s.split(',')[1]||'';
@@ -36,24 +34,34 @@
    if(!a.__xbFixed){a.src=blobUrl();a.loop=true;a.preload='auto';a.volume=1;a.muted=false;a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','');a.__xbFixed=true;}
    return a;
  }
+ var gestureEvents=['pointerdown','touchstart','touchend','click','keydown'];
+ function disarm(){
+   gestureEvents.forEach(function(ev){window.removeEventListener(ev,onGesture,true);});
+ }
+ function tryPlay(){
+   if(window.__xbStopped)return Promise.reject(new Error('stopped'));
+   var a=getAudio();
+   if(!a.paused){disarm();return Promise.resolve();}
+   var p=a.play();
+   if(p&&p.then)return p.then(function(){disarm();});
+   disarm(); return Promise.resolve();
+ }
+ function onGesture(){
+   if(window.__xbStopped){disarm();return;}
+   tryPlay().catch(function(){/* keep listening: next tap retries (iOS/WeChat/Huawei) */});
+ }
+ // V15 setting: first tap/click anywhere on the page starts the music, loop keeps it playing.
+ gestureEvents.forEach(function(ev){window.addEventListener(ev,onGesture,{capture:true,passive:true});});
  window.__xbPlayMusic=function(){
-   var a=getAudio(); window.__xbStopped=false;
-   var p=a.play();
-   if(p&&p.then)return p.then(function(){btn.textContent='♪ 音乐播放中 · 点我暂停';});
-   btn.textContent='♪ 音乐播放中 · 点我暂停'; return Promise.resolve();
- };
- btn.addEventListener('click',function(e){
-   e.stopPropagation();
-   var a;
-   try{a=getAudio();}catch(err){btn.textContent='音乐加载中，再点一次';return;}
-   if(!a.paused){a.pause();window.__xbStopped=true;btn.textContent='♪ 点我播放音乐';return;}
    window.__xbStopped=false;
-   var p=a.play();
-   if(p&&p.then){p.then(function(){btn.textContent='♪ 音乐播放中 · 点我暂停';}).catch(function(err){btn.textContent='♪ 点我播放音乐（再点一次）';});}
-   else btn.textContent='♪ 音乐播放中 · 点我暂停';
- });
+   return tryPlay();
+ };
+ window.__xbPauseMusic=function(){
+   window.__xbStopped=true; disarm();
+   var a=window.__xbAudio; if(a)a.pause();
+ };
  // WeChat auto attempt
- function wxTry(){ if(!window.__xbStopped) window.__xbPlayMusic().catch(function(){}); }
+ function wxTry(){ if(!window.__xbStopped) tryPlay().catch(function(){}); }
  document.addEventListener('WeixinJSBridgeReady',function(){
    try{WeixinJSBridge.invoke('getNetworkType',{},wxTry);}catch(e){wxTry();}
  });
