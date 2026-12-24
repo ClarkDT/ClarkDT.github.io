@@ -78,19 +78,10 @@
    unlock();
    return new Promise(function(resolve,reject){pending.push({resolve:resolve,reject:reject});});
  }
- var gestureEvents=['pointerdown','touchend','click'];
- function disarm(){gestureEvents.forEach(function(ev){window.removeEventListener(ev,onGesture,true);});}
- function onGesture(e){
-   var t=e&&e.target;
-   if(!t||!t.closest||!t.closest('button[aria-label="摸摸小白马"]'))return;
-   if(window.__xbStopped){disarm();return;}
-   tryPlay().catch(function(){/* keep listening: next pony tap retries */});
- }
- // Music starts only when tapping the pony image (snow burst), not anywhere.
- gestureEvents.forEach(function(ev){window.addEventListener(ev,onGesture,{capture:true,passive:true});});
+ // No fullscreen/window overlay trigger: only the pony image click or the light-tree button calls __xbPlayMusic.
  window.__xbPlayMusic=function(){window.__xbStopped=false;return tryPlay();};
  window.__xbPauseMusic=function(){
-   window.__xbStopped=true;wantPlay=false;disarm();settle(false);
+   window.__xbStopped=true;wantPlay=false;settle(false);
    var a=window.__xbAudio; if(a)a.pause();
  };
  // Background-load the music after the page itself is done loading.
