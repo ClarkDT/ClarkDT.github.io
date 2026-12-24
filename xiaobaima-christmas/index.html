@@ -78,10 +78,26 @@
    unlock();
    return new Promise(function(resolve,reject){pending.push({resolve:resolve,reject:reject});});
  }
- // No fullscreen/window overlay trigger: only the pony image click or the light-tree button calls __xbPlayMusic.
- window.__xbPlayMusic=function(){window.__xbStopped=false;return tryPlay();};
+ // Music gate: click alone can NEVER start music. Only a self-judged
+ // pointer/touch tap (small displacement, short duration, no page scroll)
+ // on the pony image / light-tree / music button arms playback. A drag or
+ // swipe that the browser later turns into a synthetic click is rejected
+ // inside __xbPlayMusic itself, so no residual click handler can start it.
+ var armedUntil=0,lastValidPlayAt=0;
+ window.__xbPlayMusic=function(){
+   var now=Date.now();
+   if(now<=armedUntil){
+     armedUntil=0;lastValidPlayAt=now;
+     window.__xbStopped=false;return tryPlay();
+   }
+   // The app's click handler fires right after our pointerup already
+   // started playback; report success without restarting.
+   if(now-lastValidPlayAt<2000&&(wantPlay||(window.__xbAudio&&!window.__xbAudio.paused)))
+     return Promise.resolve();
+   return Promise.reject(new Error('not-a-tap'));
+ };
  window.__xbPauseMusic=function(){
-   window.__xbStopped=true;wantPlay=false;settle(false);
+   window.__xbStopped=true;wantPlay=false;armedUntil=0;lastValidPlayAt=0;settle(false);
    var a=window.__xbAudio; if(a)a.pause();
  };
  // Background-load the music after the page itself is done loading.
@@ -89,25 +105,73 @@
  if(document.readyState==='complete')schedule();
  else window.addEventListener('load',schedule,{once:true});
 
- // Drag-scroll guard: a swipe/drag must NOT count as a click on the pony/light buttons.
  (function(){
-   var sx=0,sy=0,moved=false,down=false;
-   function start(x,y){sx=x;sy=y;moved=false;down=true;}
-   function move(x,y){if(down&&Math.hypot(x-sx,y-sy)>12)moved=true;}
-   window.addEventListener('pointerdown',function(e){start(e.clientX,e.clientY);},true);
-   window.addEventListener('pointermove',function(e){move(e.clientX,e.clientY);},true);
-   window.addEventListener('touchstart',function(e){var t=e.touches[0];if(t)start(t.clientX,t.clientY);},{capture:true,passive:true});
-   window.addEventListener('touchmove',function(e){var t=e.touches[0];if(t)move(t.clientX,t.clientY);},{capture:true,passive:true});
-   window.addEventListener('scroll',function(){if(down)moved=true;},true);
-   window.addEventListener('click',function(e){
-     down=false;
-     if(!moved)return;
+   var seq=null,invalidBtn=null,invalidUntil=0;
+   function btnOf(e){
      var b=e.target&&e.target.closest?e.target.closest('button'):null;
-     var label=b?b.getAttribute('aria-label')||'':'';
-     if(label.indexOf('摸摸小白马')>=0||label.indexOf('点亮圣诞树')>=0){
+     if(!b)return null;
+     var label=(b.getAttribute('aria-label')||'')+' '+(b.textContent||'');
+     if(/摸摸小白马|点亮圣诞树|熄灭圣诞树|熄灯，看星星|播放圣诞音乐|停止圣诞音乐/.test(label))return b;
+     return null;
+   }
+   function begin(id,x,y,btn){
+     seq={id:id,x:x,y:y,t:Date.now(),scrollY:window.scrollY||0,maxMove:0,btn:btn,scrolled:false};
+   }
+   function move(id,x,y){
+     if(!seq||seq.id!==id)return;
+     seq.maxMove=Math.max(seq.maxMove,Math.hypot(x-seq.x,y-seq.y));
+     if(Math.abs((window.scrollY||0)-seq.scrollY)>2)seq.scrolled=true;
+   }
+   function finish(id,x,y,btn){
+     if(!seq||seq.id!==id)return;
+     move(id,x,y);
+     var s=seq;seq=null;
+     var dur=Date.now()-s.t;
+     var valid=btn&&btn===s.btn&&s.maxMove<=10&&dur<=700&&!s.scrolled&&
+               Math.abs((window.scrollY||0)-s.scrollY)<=2;
+     if(!valid){invalidBtn=s.btn;invalidUntil=Date.now()+900;armedUntil=0;return;}
+     armedUntil=Date.now()+1200;
+     var label=(btn.getAttribute('aria-label')||'')+' '+(btn.textContent||'');
+     // Pony tap / light-on: start right here in pointerup, not in click.
+     // Music toggle and light-off only arm; their click decides play/pause.
+     if(/摸摸小白马|点亮圣诞树/.test(label)){
+       window.__xbPlayMusic().catch(function(){});
+     }
+   }
+   function cancel(id){
+     if(seq&&seq.id===id){invalidBtn=seq.btn;invalidUntil=Date.now()+900;seq=null;armedUntil=0;}
+   }
+   window.addEventListener('pointerdown',function(e){
+     var b=btnOf(e); if(b)begin('p'+e.pointerId,e.clientX,e.clientY,b);
+   },true);
+   window.addEventListener('pointermove',function(e){move('p'+e.pointerId,e.clientX,e.clientY);},true);
+   window.addEventListener('pointerup',function(e){finish('p'+e.pointerId,e.clientX,e.clientY,btnOf(e));},true);
+   window.addEventListener('pointercancel',function(e){cancel('p'+e.pointerId);},true);
+   // Touch fallback for engines with flaky pointer events (older iOS/WeChat).
+   window.addEventListener('touchstart',function(e){
+     var t=e.changedTouches[0],b=btnOf(e);
+     if(t&&b&&!seq)begin('t'+t.identifier,t.clientX,t.clientY,b);
+   },{capture:true,passive:true});
+   window.addEventListener('touchmove',function(e){
+     var t=e.changedTouches[0]; if(t)move('t'+t.identifier,t.clientX,t.clientY);
+   },{capture:true,passive:true});
+   window.addEventListener('touchend',function(e){
+     var t=e.changedTouches[0]; if(t)finish('t'+t.identifier,t.clientX,t.clientY,btnOf(e));
+   },{capture:true,passive:true});
+   window.addEventListener('touchcancel',function(e){
+     var t=e.changedTouches[0]; if(t)cancel('t'+t.identifier);
+   },{capture:true,passive:true});
+   window.addEventListener('scroll',function(){if(seq)seq.scrolled=true;},true);
+   // Keyboard activation has no pointer sequence; arm it explicitly.
+   window.addEventListener('keydown',function(e){
+     if((e.key==='Enter'||e.key===' ')&&btnOf(e))armedUntil=Date.now()+1200;
+   },true);
+   // Swallow the synthetic click a drag leaves behind (no snow burst either).
+   window.addEventListener('click',function(e){
+     var b=btnOf(e);
+     if(b&&b===invalidBtn&&Date.now()<=invalidUntil){
        e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
      }
-     moved=false;
    },true);
  })();
  // No autoplay anywhere (incl. WeChat): music starts only on first tap/click.
