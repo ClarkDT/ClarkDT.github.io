@@ -31,7 +31,7 @@ let g1=S.createLinearGradient(0,0,0,420);g1.addColorStop(0,"rgba(4,24,36,.72)"),
 S.textAlign="center",S.shadowColor="rgba(242,193,78,.55)",S.shadowBlur=34,S.fillStyle="#ffe9b0",S.font="92px 'Great Vibes Embed','Great Vibes',cursive",S.fillText("Merry Christmas",600,150);
 S.shadowBlur=18,S.fillStyle="#fdf6e9",S.font="900 54px 'Noto Serif SC',serif",S.fillText("给 刘 洋",600,238);S.shadowBlur=0;
 // rainbow underline
-let rt=["#ff5d5d","#ffb84d","#ffe066","#6fe08a","#54c8ff","#c39bff"];rt.forEach((c,i)=>{S.strokeStyle=c,S.lineWidth=5,S.lineCap="round",S.beginPath(),S.moveTo(430+i*4,268+i*2),S.quadraticCurveTo(600,282+i*2,770-i*4,268+i*2),S.stroke()});
+let rt=["#ff5d5d","#ffb84d","#ffe066","#6fe08a","#54c8ff","#c39bff"];let rg=S.createLinearGradient(430,0,770,0);rt.forEach((c,i)=>rg.addColorStop(i/5,c));S.strokeStyle=rg,S.lineWidth=7,S.lineCap="round",S.beginPath(),S.moveTo(430,268),S.quadraticCurveTo(600,282,770,268),S.stroke();
 // bottom gradient panel
 let g2=S.createLinearGradient(0,1020,0,1600);g2.addColorStop(0,"rgba(5,28,40,0)"),g2.addColorStop(.45,"rgba(5,28,40,.78)"),g2.addColorStop(1,"rgba(4,22,33,.96)");S.fillStyle=g2,S.fillRect(0,1020,1200,580);
 // glowing christmas tree right-bottom
