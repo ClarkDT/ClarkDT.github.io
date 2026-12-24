@@ -1,89 +1,15 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>朋友们的圣诞树 · 平安夜快乐</title><link rel="icon" href="data:,"><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{transition:background 1s;margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#14532d 0%,#052e16 55%,#02170b 100%);color:#fef9c3;min-height:100dvh;overflow-x:hidden;user-select:none}
-.snow{position:fixed;inset:0;pointer-events:none;z-index:1}.snow i{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110dvh) rotate(360deg)}}
-main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:28px 18px 40px;text-align:center}
-h1{font-size:clamp(28px,8vw,42px);margin:6px 0 4px;color:#fde68a;text-shadow:0 2px 18px #f59e0b88}.sub{color:#bbf7d0;font-size:15px;line-height:1.6}
-.meter{margin:14px auto 4px;max-width:320px;background:#ffffff22;border-radius:999px;height:14px;overflow:hidden}.meter b{display:block;height:100%;width:0;background:linear-gradient(90deg,#f87171,#fbbf24,#4ade80,#60a5fa,#c084fc);transition:width .35s}
-#meterTxt{font-size:13px;color:#fde68a}
-#treeWrap{position:relative;width:min(88vw,380px);height:min(105vw,450px);margin:8px auto 0;cursor:pointer}
-#tree{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 30px #0009)}
-.ball{position:absolute;width:34px;height:34px;border-radius:50%;transform:translate(-50%,-50%) scale(0);display:grid;place-items:center;font-size:15px;color:#fff;text-shadow:0 1px 3px #0008;box-shadow:inset -5px -7px 10px #0005,inset 5px 6px 9px #fff9,0 0 14px #fde68a99;animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards;cursor:pointer;z-index:5}
-@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
-.float{position:fixed;z-index:9;font-weight:700;color:#fde68a;text-shadow:0 2px 8px #000;pointer-events:none;animation:up 1.4s ease-out forwards;white-space:nowrap}
-@keyframes up{to{transform:translateY(-90px) rotate(-4deg);opacity:0}}
-.gifts{display:flex;gap:12px;justify-content:center;margin-top:6px}.gift{font-size:44px;background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:8px 14px;cursor:pointer}.gift:active{transform:scale(.92)}
-#toast{min-height:28px;font-size:17px;color:#fef08a;font-weight:700;margin-top:14px}
-.hint{color:#86efac;font-size:13px;margin-top:8px;line-height:1.7}footer{color:#a7f3d0;font-size:13px;margin-top:18px}
-dialog{border:none;border-radius:20px;padding:26px 30px;background:#052e16;color:#fef9c3;text-align:center;box-shadow:0 20px 60px #000c}dialog::backdrop{background:#000a}dialog button{background:#f59e0b;border:none;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer}
-
-body.m5{background:radial-gradient(120% 90% at 50% 0%,#92400e 0%,#451a03 55%,#1c0a00 100%)}
-body.m10{background:linear-gradient(160deg,#7f1d1d,#9a3412 22%,#713f12 40%,#14532d 60%,#1e3a8a 82%,#581c87)}
-body.m100{background:radial-gradient(100% 80% at 50% 0%,#0ea5e9 0%,#312e81 45%,#020617 100%)}
-.confetti{position:fixed;top:-12px;z-index:20;pointer-events:none;animation:fall2 linear forwards}
-@keyframes fall2{to{transform:translateY(112dvh) rotate(720deg)}}
-#banner{position:fixed;inset:auto 16px 38% 16px;z-index:30;text-align:center;font-size:clamp(26px,8vw,40px);font-weight:800;color:#fef08a;text-shadow:0 3px 20px #000;pointer-events:none;opacity:0;transform:scale(.8);transition:.35s}
-#banner.show{opacity:1;transform:scale(1)}
-</style></head><body>
-<div class="snow" id="snow"></div><div id="banner"></div>
-<main>
-<div style="font-size:34px">🎄</div><h1>平安夜快乐</h1>
-<div class="sub">给大家做了一棵可以狂点的圣诞树<br>点屏幕挂吉祥话球，点礼盒有惊喜</div>
-<div class="meter"><b id="meterBar"></b></div><div id="meterTxt">乐呵值 0 · 点起来！</div>
-<div id="treeWrap" aria-label="点击挂吉祥话球">
-<svg id="tree" viewBox="0 0 380 450"><polygon points="190,28 255,150 125,150" fill="#16a34a"/><polygon points="190,105 285,250 95,250" fill="#15803d"/><polygon points="190,190 320,360 60,360" fill="#166534"/><rect x="172" y="358" width="36" height="52" rx="6" fill="#92400e"/><text x="190" y="42" font-size="44" text-anchor="middle">⭐</text>
-<g fill="#fde68a"><circle cx="160" cy="130" r="5"/><circle cx="220" cy="170" r="5"/><circle cx="140" cy="230" r="5"/><circle cx="250" cy="260" r="5"/><circle cx="185" cy="300" r="5"/><circle cx="120" cy="320" r="5"/><circle cx="275" cy="330" r="5"/></g></svg>
-</div>
-<div class="gifts"><button class="gift" data-g="财运">🎁</button><button class="gift" data-g="快乐">🎁</button><button class="gift" data-g="好运">🎁</button></div>
-<div id="toast">点一下屏幕，挂颗吉祥话球 ✨</div>
-<div class="hint">不用想词，点就完事了 · 明年一起顺顺当当的</div>
-<footer>—— Clark 给朋友们的圣诞树</footer>
-</main>
-<dialog id="dlg"><div style="font-size:40px">🔮</div><p id="dlgTxt" style="font-size:20px;font-weight:700"></p><button onclick="dlg.close()">收下这份祝福</button></dialog>
-<script src="jingle.js" defer></script>
-<script>
-const blessings=["钱包鼓鼓","好运连连","升职加薪","万事顺遂","平安喜乐","心想事成","身体健康","财源广进","笑口常开","福星高照","顺风顺水","年年有余","大吉大利","喜气洋洋","梦想成真","幸福安康","鸿运当头","步步高升","无忧无虑","甜甜蜜蜜"];
-const giftWords={财运:["财运亨通💰","招财进宝🧧","日进斗金✨"],快乐:["快乐翻倍😄","笑到肚子疼🤣","天天开心🌈"],好运:["好运爆棚🍀","锦鲤附体🐟","欧气满满🌟"]};
-const colors=["#ef4444","#f59e0b","#eab308","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899"];
-const wrap=document.getElementById('treeWrap'),toast=document.getElementById('toast');
-let count=0,idx=0,audio=null;
-// snow
-const snow=document.getElementById('snow');for(let i=0;i<42;i++){const s=document.createElement('i');s.textContent='❄';s.style.left=Math.random()*100+'%';s.style.fontSize=8+Math.random()*14+'px';s.style.animationDuration=6+Math.random()*8+'s';s.style.animationDelay=-Math.random()*8+'s';snow.appendChild(s)}
-// music: always on, no pause UI. Autoplay attempt + any real click.
-function playMusic(){try{if(!audio){if(!window.__xbJingle)return;audio=new Audio(window.__xbJingle);audio.loop=true;audio.playsInline=true}if(audio.paused)audio.play().catch(()=>{})}catch(e){}}
-window.addEventListener('load',()=>setTimeout(playMusic,300));
-if(window.WeixinJSBridge)WeixinJSBridge.invoke('getNetworkType',{},playMusic);else document.addEventListener('WeixinJSBridgeReady',()=>WeixinJSBridge.invoke('getNetworkType',{},playMusic));
-function hang(x,y){
-  const r=wrap.getBoundingClientRect();
-  // clamp onto tree triangle-ish area
-  let px=x!=null?(x-r.left)/r.width*100:20+Math.random()*60;
-  let py=y!=null?(y-r.top)/r.height*100:18+Math.random()*62;
-  py=Math.max(14,Math.min(80,py));const spread=8+(py-14)*0.55;px=Math.max(50-spread,Math.min(50+spread,px));
-  const word=blessings[idx++%blessings.length];
-  const b=document.createElement('div');b.className='ball';b.textContent='✦';b.style.left=px+'%';b.style.top=py+'%';b.style.background=`radial-gradient(circle at 32% 28%,#fff8,transparent 42%),${colors[count%colors.length]}`;
-  b.onclick=e=>{e.stopPropagation();document.getElementById('dlgTxt').textContent=word;document.getElementById('dlg').showModal()};
-  wrap.appendChild(b);count++;
-  toast.textContent='挂上「'+word+'」🎉 已挂 '+count+' 颗';
-  document.getElementById('meterBar').style.width=Math.min(100,count*5)+'%';
-  document.getElementById('meterTxt').textContent='乐呵值 '+count+(count>=20?' · 挂满啦，福气爆棚！':count>=10?' · 越来越热闹！':' · 继续点！');
-  const f=document.createElement('div');f.className='float';f.textContent=word;f.style.left=(x||innerWidth/2)+'px';f.style.top=(y||300)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1450);
-  if(count===5||count===10||count===100){
-    document.body.className='m'+count;
-    const msg=count===5?'🎉 5 颗啦！暖金点亮！':count===10?'🌈 10 颗啦！彩虹全开！':'👑 100 颗！！福气封顶，极光庆典！';
-    toast.textContent=msg;
-    const bn=document.getElementById('banner');bn.textContent=msg;bn.classList.add('show');setTimeout(()=>bn.classList.remove('show'),2600);
-    const n=count===100?220:count===10?120:60;
-    for(let i=0;i<n;i++){const c=document.createElement('div');c.className='confetti';c.textContent=['🎊','✨','❄','⭐','🎉'][i%5];c.style.left=Math.random()*100+'%';c.style.fontSize=14+Math.random()*20+'px';c.style.animationDuration=2.2+Math.random()*2.5+'s';c.style.animationDelay=Math.random()*.7+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}
-  }
-}
-// real click only (drag guard), anywhere on screen hangs a ball
-let down=null;
-document.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY,t:Date.now()});
-document.addEventListener('pointerup',e=>{
-  playMusic();
-  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,dt=Date.now()-down.t;down=null;
-  if(Math.hypot(dx,dy)>12||dt>800)return;
-  if(e.target.closest('dialog,.gift,.ball'))return;
-  hang(e.clientX,e.clientY);
-});
-document.querySelectorAll('.gift').forEach(g=>g.onclick=e=>{playMusic();const arr=giftWords[g.dataset.g];toast.textContent=arr[Math.floor(Math.random()*arr.length)];hang(e.clientX,e.clientY-60)});
-</script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>朋友圣诞树乐呵版 · 平安夜快乐</title>
+    <link rel="stylesheet" crossorigin href="./app-v2.css?v=2">
+    <script type="module" crossorigin src="./app-v2.js?v=2"></script>
+  </head>
+  <body>
+    <div data-generated-space-root=""></div>
+  </body>
+</html>
