@@ -28,7 +28,7 @@ Error generating stack: `+n.message+`
 let sc=Math.max(1200/img.width,1600/img.height),w=img.width*sc,h=img.height*sc;S.drawImage(img,(1200-w)/2,(1600-h)/2-40,w,h);
 // top vignette + title
 let g1=S.createLinearGradient(0,0,0,420);g1.addColorStop(0,"rgba(4,24,36,.72)"),g1.addColorStop(1,"rgba(4,24,36,0)");S.fillStyle=g1,S.fillRect(0,0,1200,420);
-S.textAlign="center",S.shadowColor="rgba(242,193,78,.55)",S.shadowBlur=34,S.fillStyle="#ffe9b0",S.font="italic 700 92px 'Great Vibes',cursive",S.fillText("Merry Christmas",600,150);
+S.textAlign="center",S.shadowColor="rgba(242,193,78,.55)",S.shadowBlur=34,S.fillStyle="#ffe9b0",S.font="92px 'Great Vibes Embed','Great Vibes',cursive",S.fillText("Merry Christmas",600,150);
 S.shadowBlur=18,S.fillStyle="#fdf6e9",S.font="900 54px 'Noto Serif SC',serif",S.fillText("给 刘 洋",600,238);S.shadowBlur=0;
 // rainbow underline
 let rt=["#ff5d5d","#ffb84d","#ffe066","#6fe08a","#54c8ff","#c39bff"];rt.forEach((c,i)=>{S.strokeStyle=c,S.lineWidth=5,S.lineCap="round",S.beginPath(),S.moveTo(430+i*4,268+i*2),S.quadraticCurveTo(600,282+i*2,770-i*4,268+i*2),S.stroke()});
