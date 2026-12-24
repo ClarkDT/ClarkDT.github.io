@@ -78,13 +78,15 @@
    unlock();
    return new Promise(function(resolve,reject){pending.push({resolve:resolve,reject:reject});});
  }
- var gestureEvents=['pointerdown','touchstart','touchend','click','keydown'];
+ var gestureEvents=['pointerdown','touchend','click'];
  function disarm(){gestureEvents.forEach(function(ev){window.removeEventListener(ev,onGesture,true);});}
- function onGesture(){
+ function onGesture(e){
+   var t=e&&e.target;
+   if(!t||!t.closest||!t.closest('button[aria-label="摸摸小白马"]'))return;
    if(window.__xbStopped){disarm();return;}
-   tryPlay().catch(function(){/* keep listening: next tap retries */});
+   tryPlay().catch(function(){/* keep listening: next pony tap retries */});
  }
- // V15 setting: first tap/click anywhere starts the music, loop keeps it playing.
+ // Music starts only when tapping the pony image (snow burst), not anywhere.
  gestureEvents.forEach(function(ev){window.addEventListener(ev,onGesture,{capture:true,passive:true});});
  window.__xbPlayMusic=function(){window.__xbStopped=false;return tryPlay();};
  window.__xbPauseMusic=function(){
